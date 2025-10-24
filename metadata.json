@@ -1,0 +1,5 @@
+{
+  "name": "Personal Focus Dashboard",
+  "description": "A personal dashboard to visualize and prioritize life's focuses, goals, and tasks. Toggle between views based on importance or time invested, and get an AI-powered summary of your top priorities.",
+  "requestFramePermissions": []
+}
