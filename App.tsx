@@ -7,12 +7,47 @@ import { Header } from './components/Header';
 import DeletedBinPage from './components/DeletedBinPage';
 import PrioritiesPage from './components/PrioritiesPage';
 
+const STORAGE_KEY = 'focusDashboardState';
+
+const loadState = () => {
+  try {
+    const serializedState = localStorage.getItem(STORAGE_KEY);
+    if (serializedState === null) {
+      return undefined;
+    }
+    return JSON.parse(serializedState);
+  } catch (err) {
+    console.error("Could not load state", err);
+    return undefined;
+  }
+};
+
 const App: React.FC = () => {
-  const [cards, setCards] = useState<FocusCardData[]>(INITIAL_DATA);
-  const [deletedCards, setDeletedCards] = useState<DeletedFocusCardData[]>([]);
-  const [deletionPeriod, setDeletionPeriod] = useState<number>(30); // days
-  const [visualizationMode, setVisualizationMode] = useState<VisualizationMode>(VisualizationMode.Importance);
-  const [currentPage, setCurrentPage] = useState<Page>('dashboard');
+  const savedState = loadState();
+
+  const [cards, setCards] = useState<FocusCardData[]>(savedState?.cards || INITIAL_DATA);
+  const [deletedCards, setDeletedCards] = useState<DeletedFocusCardData[]>(savedState?.deletedCards || []);
+  const [deletionPeriod, setDeletionPeriod] = useState<number>(savedState?.deletionPeriod || 30); // days
+  const [visualizationMode, setVisualizationMode] = useState<VisualizationMode>(savedState?.visualizationMode || VisualizationMode.Importance);
+  const [currentPage, setCurrentPage] = useState<Page>(savedState?.currentPage || 'dashboard');
+
+  // Effect to save state to localStorage whenever it changes
+  useEffect(() => {
+    try {
+      const stateToSave = {
+        cards,
+        deletedCards,
+        deletionPeriod,
+        visualizationMode,
+        currentPage,
+      };
+      const serializedState = JSON.stringify(stateToSave);
+      localStorage.setItem(STORAGE_KEY, serializedState);
+    } catch (err) {
+      console.error("Could not save state", err);
+    }
+  }, [cards, deletedCards, deletionPeriod, visualizationMode, currentPage]);
+
 
   // Auto-purge old items from the bin on load or when settings change
   useEffect(() => {
