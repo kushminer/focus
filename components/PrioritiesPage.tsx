@@ -4,10 +4,12 @@ import { FocusCardData, SubTask } from '../types';
 interface TaskWithParent extends SubTask {
     parentFocus: string;
     parentColor: string;
+    parentId: string;
 }
 
 interface PrioritiesPageProps {
     cards: FocusCardData[];
+    onUpdateSubTask: (cardId: string, taskId: string, field: keyof SubTask, value: string | number | boolean) => void;
 }
 
 const getTaskGroup = (task: SubTask): string => {
@@ -31,12 +33,13 @@ const getTaskGroup = (task: SubTask): string => {
 };
 
 
-const PrioritiesPage: React.FC<PrioritiesPageProps> = ({ cards }) => {
+const PrioritiesPage: React.FC<PrioritiesPageProps> = ({ cards, onUpdateSubTask }) => {
     const allTasks: TaskWithParent[] = cards.flatMap(card =>
         card.subTasks.map(task => ({
             ...task,
             parentFocus: card.title,
             parentColor: card.color,
+            parentId: card.id,
         }))
     ).filter(task => !task.completed);
 
@@ -67,11 +70,19 @@ const PrioritiesPage: React.FC<PrioritiesPageProps> = ({ cards }) => {
                                 .sort((a,b) => (new Date(a.dueDate || 0) > new Date(b.dueDate || 0) ? 1 : -1))
                                 .map(task => (
                                 <li key={task.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-gray-700/50 rounded-lg">
-                                    <div>
-                                        <span className={`text-xs font-semibold px-2 py-1 rounded-full text-white ${task.parentColor}`}>
-                                            {task.parentFocus}
-                                        </span>
-                                        <p className="text-lg font-medium text-gray-100 mt-2">{task.description}</p>
+                                    <div className="flex items-center gap-3 flex-1">
+                                        <input
+                                            type="checkbox"
+                                            checked={task.completed}
+                                            onChange={() => onUpdateSubTask(task.parentId, task.id, 'completed', !task.completed)}
+                                            className="w-5 h-5 bg-gray-600 border-gray-500 text-indigo-500 rounded focus:ring-indigo-600 cursor-pointer flex-shrink-0"
+                                        />
+                                        <div>
+                                            <span className={`text-xs font-semibold px-2 py-1 rounded-full text-white ${task.parentColor}`}>
+                                                {task.parentFocus}
+                                            </span>
+                                            <p className="text-lg font-medium text-gray-100 mt-2">{task.description}</p>
+                                        </div>
                                     </div>
                                     <div className="flex-shrink-0 text-right">
                                         {task.dueDate && (

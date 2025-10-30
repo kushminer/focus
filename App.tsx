@@ -211,9 +211,9 @@ const App: React.FC = () => {
                 onDeleteSubTask={handleDeleteSubTask}
             />;
         case 'priorities':
-            return <PrioritiesPage cards={cards} />;
+            return <PrioritiesPage cards={cards} onUpdateSubTask={handleUpdateSubTask} />;
         case 'summary':
-            return <SummaryPage cards={cards} />;
+            return <SummaryPage cards={cards} onUpdateSubTask={handleUpdateSubTask} />;
         case 'deleted':
             return <DeletedBinPage 
                 deletedCards={deletedCards}

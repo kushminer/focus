@@ -6,14 +6,16 @@ import { SparklesIcon } from './icons';
 
 interface SummaryPageProps {
   cards: FocusCardData[];
+  onUpdateSubTask: (cardId: string, taskId: string, field: keyof SubTask, value: string | number | boolean) => void;
 }
 
 interface TopTask extends SubTask {
   parentFocus: string;
   parentColor: string;
+  parentId: string;
 }
 
-const SummaryPage: React.FC<SummaryPageProps> = ({ cards }) => {
+const SummaryPage: React.FC<SummaryPageProps> = ({ cards, onUpdateSubTask }) => {
   const [aiSummary, setAiSummary] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,11 +23,13 @@ const SummaryPage: React.FC<SummaryPageProps> = ({ cards }) => {
   const topTasks = useMemo<TopTask[]>(() => {
     return cards
       .map(card => {
-        if (card.subTasks.length > 0) {
+        const firstUncompletedTask = card.subTasks.find(t => !t.completed);
+        if (firstUncompletedTask) {
           return {
-            ...card.subTasks[0],
+            ...firstUncompletedTask,
             parentFocus: card.title,
             parentColor: card.color,
+            parentId: card.id,
           };
         }
         return null;
@@ -60,11 +64,19 @@ const SummaryPage: React.FC<SummaryPageProps> = ({ cards }) => {
         <ul className="space-y-4">
           {topTasks.map(task => (
             <li key={task.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-gray-700/50 rounded-lg">
-              <div>
-                <span className={`text-xs font-semibold px-2 py-1 rounded-full text-white ${task.parentColor}`}>
-                  {task.parentFocus}
-                </span>
-                <p className="text-lg font-medium text-gray-100 mt-2">{task.description}</p>
+              <div className="flex items-center gap-3 flex-1">
+                <input
+                    type="checkbox"
+                    checked={task.completed}
+                    onChange={() => onUpdateSubTask(task.parentId, task.id, 'completed', !task.completed)}
+                    className="w-5 h-5 bg-gray-600 border-gray-500 text-indigo-500 rounded focus:ring-indigo-600 cursor-pointer flex-shrink-0"
+                />
+                <div>
+                  <span className={`text-xs font-semibold px-2 py-1 rounded-full text-white ${task.parentColor}`}>
+                    {task.parentFocus}
+                  </span>
+                  <p className="text-lg font-medium text-gray-100 mt-2">{task.description}</p>
+                </div>
               </div>
               <div className="flex-shrink-0 bg-gray-800 px-3 py-1.5 rounded-md text-center">
                 <p className="text-sm font-semibold text-gray-300">Est. Time</p>
@@ -72,6 +84,9 @@ const SummaryPage: React.FC<SummaryPageProps> = ({ cards }) => {
               </div>
             </li>
           ))}
+          {topTasks.length === 0 && (
+            <p className="text-center text-gray-500 py-8">All top priorities are completed. Add new ones or enjoy the peace!</p>
+          )}
         </ul>
       </div>
 
