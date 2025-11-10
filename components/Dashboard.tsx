@@ -3,6 +3,7 @@ import { FocusCardData, SubTask, VisualizationMode } from '../types';
 import FocusCard from './FocusCard';
 import { FireIcon, ClockIcon, PlusIcon } from './icons';
 import { NaturalLanguageTodoInput } from './NaturalLanguageTodoInput';
+import { SmartTaskRecommender } from './SmartTaskRecommender';
 import { ExtractedTodo } from '../services/geminiService';
 
 interface DashboardProps {
@@ -23,9 +24,33 @@ interface DashboardProps {
 const Dashboard: React.FC<DashboardProps> = (props) => {
   const { cards, mode, onToggleMode, onAddCard } = props;
   const [expandedCardId, setExpandedCardId] = useState<string | null>(cards.length > 0 ? cards[0].id : null);
+  const [highlightedTaskId, setHighlightedTaskId] = useState<string | null>(null);
 
   const handleCardClick = (cardId: string) => {
     setExpandedCardId(prevId => (prevId === cardId ? null : cardId));
+  };
+
+  const handleTaskSelected = (focusArea: string, taskId: string) => {
+    // Find the card with this focus area
+    const card = cards.find(c => c.title === focusArea);
+    if (card) {
+      // Expand the card and highlight the task
+      setExpandedCardId(card.id);
+      setHighlightedTaskId(taskId);
+
+      // Scroll to the card
+      setTimeout(() => {
+        const cardElement = document.getElementById(`focus-card-${card.id}`);
+        if (cardElement) {
+          cardElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
+
+      // Remove highlight after a few seconds
+      setTimeout(() => {
+        setHighlightedTaskId(null);
+      }, 5000);
+    }
   };
 
   const Toggle = () => {
@@ -71,6 +96,11 @@ const Dashboard: React.FC<DashboardProps> = (props) => {
         onTodosExtracted={props.onExtractedTodos}
       />
 
+      <SmartTaskRecommender
+        focusAreas={cards}
+        onTaskSelected={handleTaskSelected}
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {cards.map((card, index) => (
           <FocusCard
@@ -81,6 +111,7 @@ const Dashboard: React.FC<DashboardProps> = (props) => {
             onClick={() => handleCardClick(card.id)}
             isFirst={index === 0}
             isLast={index === cards.length - 1}
+            highlightedTaskId={highlightedTaskId}
             {...props}
           />
         ))}

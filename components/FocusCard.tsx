@@ -61,10 +61,11 @@ interface FocusCardProps {
   onDeleteSubTask: (cardId: string, taskId: string) => void;
   isFirst: boolean;
   isLast: boolean;
+  highlightedTaskId?: string | null;
 }
 
 const FocusCard: React.FC<FocusCardProps> = (props) => {
-  const { cardData, isExpanded, onClick, onReorderSubTask, onReorderCard, onUpdateCard, onUpdateSubTask, onDeleteCard, onAddSubTask, onDeleteSubTask, isFirst, isLast } = props;
+  const { cardData, isExpanded, onClick, onReorderSubTask, onReorderCard, onUpdateCard, onUpdateSubTask, onDeleteCard, onAddSubTask, onDeleteSubTask, isFirst, isLast, highlightedTaskId } = props;
   const { id, title, importance, timeInvested, subTasks, color } = cardData;
   const topTask = subTasks.length > 0 ? subTasks[0] : null;
 
@@ -97,6 +98,7 @@ const FocusCard: React.FC<FocusCardProps> = (props) => {
 
   return (
     <div
+      id={`focus-card-${id}`}
       onClick={handleContainerClick}
       className="w-full flex flex-col bg-gray-800 rounded-xl shadow-lg border border-gray-700 transition-all duration-300 ease-in-out transform hover:border-indigo-500 cursor-pointer"
     >
@@ -154,6 +156,7 @@ const FocusCard: React.FC<FocusCardProps> = (props) => {
                       onDelete={() => onDeleteSubTask(id, task.id)}
                       isFirst={index === 0}
                       isLast={index === subTasks.length - 1}
+                      isHighlighted={highlightedTaskId === task.id}
                   />
               ))}
               {subTasks.length === 0 && <p className="text-center text-gray-500 text-sm py-4">Add a priority to get started.</p>}

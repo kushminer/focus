@@ -9,9 +9,10 @@ interface SubTaskCardProps {
   onDelete: () => void;
   isFirst: boolean;
   isLast: boolean;
+  isHighlighted?: boolean;
 }
 
-const SubTaskCard: React.FC<SubTaskCardProps> = ({ task, onReorder, onUpdate, onDelete, isFirst, isLast }) => {
+const SubTaskCard: React.FC<SubTaskCardProps> = ({ task, onReorder, onUpdate, onDelete, isFirst, isLast, isHighlighted }) => {
   
   const buttonClasses = "p-1 rounded-full text-gray-400 hover:bg-gray-600 hover:text-white transition-colors duration-200 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed";
 
@@ -26,7 +27,7 @@ const SubTaskCard: React.FC<SubTaskCardProps> = ({ task, onReorder, onUpdate, on
   };
 
   return (
-    <div className={`bg-gray-700/50 p-2 rounded-md flex items-center justify-between gap-2 group transition-opacity ${task.completed ? 'opacity-50' : 'opacity-100'}`}>
+    <div className={`bg-gray-700/50 p-2 rounded-md flex items-center justify-between gap-2 group transition-all ${task.completed ? 'opacity-50' : 'opacity-100'} ${isHighlighted ? 'ring-4 ring-indigo-500 bg-indigo-900/30 animate-pulse' : ''}`}>
       <div className="flex items-center gap-3 flex-1">
         <input
             type="checkbox"
