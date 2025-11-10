@@ -6,6 +6,7 @@ import SummaryPage from './components/SummaryPage';
 import { Header } from './components/Header';
 import DeletedBinPage from './components/DeletedBinPage';
 import PrioritiesPage from './components/PrioritiesPage';
+import { ExtractedTodo } from './services/geminiService';
 
 const STORAGE_KEY = 'focusDashboardState';
 
@@ -194,13 +195,79 @@ const App: React.FC = () => {
     setDeletedCards(prev => prev.filter(card => card.id !== cardId));
   }, []);
 
+  const handleExtractedTodos = useCallback((extractedTodos: ExtractedTodo[]) => {
+    setCards(prevCards => {
+      let newCards = [...prevCards];
+      const newFocusAreas: FocusCardData[] = [];
+
+      extractedTodos.forEach(todo => {
+        // Create the subtask from extracted todo
+        const newSubTask: SubTask = {
+          id: `subtask-${Date.now()}-${Math.random()}`,
+          description: todo.task,
+          timeToExecute: todo.timeToExecute,
+          completed: false,
+          dueDate: todo.dueDate,
+        };
+
+        if (todo.isNewFocusArea) {
+          // Create a new focus area
+          const existingNewArea = newFocusAreas.find(area => area.title === todo.focusArea);
+          if (existingNewArea) {
+            // Add to the new area we're creating in this batch
+            existingNewArea.subTasks.push(newSubTask);
+          } else {
+            // Create a brand new focus area
+            const newCard: FocusCardData = {
+              id: `card-${Date.now()}-${Math.random()}`,
+              title: todo.focusArea,
+              importance: todo.importance || 5,
+              timeInvested: todo.timeToExecute,
+              color: todo.color || 'bg-blue-500',
+              subTasks: [newSubTask],
+            };
+            newFocusAreas.push(newCard);
+          }
+        } else {
+          // Try to find existing focus area (case-insensitive)
+          const existingCardIndex = newCards.findIndex(
+            card => card.title.toLowerCase() === todo.focusArea.toLowerCase()
+          );
+
+          if (existingCardIndex !== -1) {
+            // Add subtask to existing card
+            newCards[existingCardIndex] = {
+              ...newCards[existingCardIndex],
+              subTasks: [...newCards[existingCardIndex].subTasks, newSubTask],
+            };
+            // Update time invested
+            newCards = updateCardTimeInvested(newCards, newCards[existingCardIndex].id);
+          } else {
+            // Fallback: create new focus area if not found
+            const newCard: FocusCardData = {
+              id: `card-${Date.now()}-${Math.random()}`,
+              title: todo.focusArea,
+              importance: todo.importance || 5,
+              timeInvested: todo.timeToExecute,
+              color: todo.color || 'bg-blue-500',
+              subTasks: [newSubTask],
+            };
+            newFocusAreas.push(newCard);
+          }
+        }
+      });
+
+      return [...newCards, ...newFocusAreas];
+    });
+  }, []);
+
   const renderPage = () => {
     switch (currentPage) {
         case 'dashboard':
-            return <Dashboard 
-                cards={cards} 
-                mode={visualizationMode} 
-                onToggleMode={setVisualizationMode} 
+            return <Dashboard
+                cards={cards}
+                mode={visualizationMode}
+                onToggleMode={setVisualizationMode}
                 onReorderSubTask={handleReorderSubTask}
                 onReorderCard={handleReorderCard}
                 onUpdateCard={handleUpdateCard}
@@ -209,6 +276,7 @@ const App: React.FC = () => {
                 onDeleteCard={handleDeleteCard}
                 onAddSubTask={handleAddSubTask}
                 onDeleteSubTask={handleDeleteSubTask}
+                onExtractedTodos={handleExtractedTodos}
             />;
         case 'priorities':
             return <PrioritiesPage cards={cards} onUpdateSubTask={handleUpdateSubTask} />;

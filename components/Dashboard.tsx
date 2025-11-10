@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { FocusCardData, SubTask, VisualizationMode } from '../types';
 import FocusCard from './FocusCard';
 import { FireIcon, ClockIcon, PlusIcon } from './icons';
+import { NaturalLanguageTodoInput } from './NaturalLanguageTodoInput';
+import { ExtractedTodo } from '../services/geminiService';
 
 interface DashboardProps {
   cards: FocusCardData[];
@@ -15,6 +17,7 @@ interface DashboardProps {
   onDeleteCard: (cardId: string) => void;
   onAddSubTask: (cardId: string) => void;
   onDeleteSubTask: (cardId: string, taskId: string) => void;
+  onExtractedTodos: (todos: ExtractedTodo[]) => void;
 }
 
 const Dashboard: React.FC<DashboardProps> = (props) => {
@@ -62,6 +65,12 @@ const Dashboard: React.FC<DashboardProps> = (props) => {
         </div>
         <Toggle />
       </div>
+
+      <NaturalLanguageTodoInput
+        existingFocusAreas={cards}
+        onTodosExtracted={props.onExtractedTodos}
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {cards.map((card, index) => (
           <FocusCard
