@@ -78,9 +78,7 @@ const FocusCard: React.FC<FocusCardProps> = (props) => {
 
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (window.confirm(`Are you sure you want to move "${title}" to the bin?`)) {
-        onDeleteCard(id);
-    }
+    onDeleteCard(id);
   }
   
   const handleReorderCardClick = (e: React.MouseEvent, direction: 'up' | 'down') => {
@@ -98,7 +96,16 @@ const FocusCard: React.FC<FocusCardProps> = (props) => {
   return (
     <div
       onClick={handleContainerClick}
-      className="w-full flex flex-col bg-gray-800 rounded-xl shadow-lg border border-gray-700 transition-all duration-300 ease-in-out transform hover:border-indigo-500 cursor-pointer"
+      role="article"
+      aria-label={`Focus area: ${title}`}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      className="w-full flex flex-col bg-gray-800 rounded-xl shadow-lg border border-gray-700 transition-all duration-300 ease-in-out transform hover:border-indigo-500 hover:shadow-xl hover:scale-[1.02] cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-900"
     >
       <div className={`p-4 rounded-t-xl ${color} ${!isExpanded ? 'rounded-b-xl' : ''} transition-all duration-300 flex justify-between items-center gap-2`}>
         <div className="flex-grow min-w-0">
@@ -110,13 +117,27 @@ const FocusCard: React.FC<FocusCardProps> = (props) => {
         </div>
         {isExpanded && (
             <div className="flex items-center gap-2">
-                <button onClick={(e) => handleReorderCardClick(e, 'up')} disabled={isFirst} className={reorderButtonClasses}>
+                <button
+                  onClick={(e) => handleReorderCardClick(e, 'up')}
+                  disabled={isFirst}
+                  className={reorderButtonClasses}
+                  aria-label="Move focus area up"
+                >
                     <ArrowUpIcon className="w-4 h-4" />
                 </button>
-                <button onClick={(e) => handleReorderCardClick(e, 'down')} disabled={isLast} className={reorderButtonClasses}>
+                <button
+                  onClick={(e) => handleReorderCardClick(e, 'down')}
+                  disabled={isLast}
+                  className={reorderButtonClasses}
+                  aria-label="Move focus area down"
+                >
                     <ArrowDownIcon className="w-4 h-4" />
                 </button>
-                <button onClick={handleDeleteClick} className="p-1.5 rounded-full bg-black/20 hover:bg-red-500/80 text-white transition-colors duration-200 flex-shrink-0">
+                <button
+                  onClick={handleDeleteClick}
+                  className="p-1.5 rounded-full bg-black/20 hover:bg-red-500/80 text-white transition-colors duration-200 flex-shrink-0"
+                  aria-label={`Delete ${title}`}
+                >
                     <TrashIcon className="w-4 h-4" />
                 </button>
             </div>
@@ -141,7 +162,11 @@ const FocusCard: React.FC<FocusCardProps> = (props) => {
           <div className="flex-grow space-y-2">
               <div className="flex justify-between items-center mb-2 border-b border-gray-600 pb-1">
                 <h4 className="text-sm font-semibold text-gray-400">Priorities</h4>
-                <button onClick={handleAddSubTaskClick} className="flex items-center gap-1 text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-2 py-1 rounded-md transition-colors duration-200">
+                <button
+                  onClick={handleAddSubTaskClick}
+                  className="flex items-center gap-1 text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-2 py-1 rounded-md transition-colors duration-200"
+                  aria-label="Add new priority"
+                >
                     <PlusIcon className="w-3 h-3" /> Add
                 </button>
               </div>

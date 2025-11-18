@@ -7,6 +7,7 @@ import { Header } from './components/Header';
 import DeletedBinPage from './components/DeletedBinPage';
 import PrioritiesPage from './components/PrioritiesPage';
 import { ExtractedTodo } from './services/geminiService';
+import { ToastContainer, useToast } from './components/Toast';
 
 const STORAGE_KEY = 'focusDashboardState';
 
@@ -25,6 +26,7 @@ const loadState = () => {
 
 const App: React.FC = () => {
   const savedState = loadState();
+  const { toasts, showToast, dismissToast } = useToast();
 
   const [cards, setCards] = useState<FocusCardData[]>(savedState?.cards || INITIAL_DATA);
   const [deletedCards, setDeletedCards] = useState<DeletedFocusCardData[]>(savedState?.deletedCards || []);
@@ -142,15 +144,26 @@ const App: React.FC = () => {
       subTasks: [{ id: `subtask-${Date.now()}`, description: 'Define first priority', timeToExecute: 1, completed: false }],
     };
     setCards(prev => [...prev, newCard]);
-  }, []);
+    showToast('New focus area created', 'success');
+  }, [showToast]);
 
   const handleDeleteCard = useCallback((cardId: string) => {
     const cardToDelete = cards.find(card => card.id === cardId);
     if (cardToDelete) {
-        setDeletedCards(prev => [...prev, { ...cardToDelete, deletedAt: Date.now() }]);
+        const deletedCard = { ...cardToDelete, deletedAt: Date.now() };
+        setDeletedCards(prev => [...prev, deletedCard]);
         setCards(prev => prev.filter(card => card.id !== cardId));
+
+        showToast(`"${cardToDelete.title}" moved to bin`, 'info', {
+          label: 'Undo',
+          onClick: () => {
+            setCards(prev => [...prev, cardToDelete]);
+            setDeletedCards(prev => prev.filter(c => c.id !== cardId));
+            showToast('Focus area restored', 'success');
+          }
+        });
     }
-  }, [cards]);
+  }, [cards, showToast]);
 
   const handleAddSubTask = useCallback((cardId: string) => {
     setCards(prev => {
@@ -188,14 +201,20 @@ const App: React.FC = () => {
         const { deletedAt, ...originalCard } = cardToRestore;
         setCards(prev => [...prev, originalCard]);
         setDeletedCards(prev => prev.filter(card => card.id !== cardId));
+        showToast(`"${originalCard.title}" restored`, 'success');
     }
-  }, [deletedCards]);
+  }, [deletedCards, showToast]);
 
   const handlePermanentlyDeleteCard = useCallback((cardId: string) => {
+    const card = deletedCards.find(c => c.id === cardId);
     setDeletedCards(prev => prev.filter(card => card.id !== cardId));
-  }, []);
+    if (card) {
+      showToast(`"${card.title}" permanently deleted`, 'info');
+    }
+  }, [deletedCards, showToast]);
 
   const handleExtractedTodos = useCallback((extractedTodos: ExtractedTodo[]) => {
+    const taskCount = extractedTodos.length;
     setCards(prevCards => {
       let newCards = [...prevCards];
       const newFocusAreas: FocusCardData[] = [];
@@ -259,7 +278,8 @@ const App: React.FC = () => {
 
       return [...newCards, ...newFocusAreas];
     });
-  }, []);
+    showToast(`${taskCount} task${taskCount !== 1 ? 's' : ''} added successfully`, 'success');
+  }, [showToast]);
 
   const renderPage = () => {
     switch (currentPage) {
@@ -301,6 +321,7 @@ const App: React.FC = () => {
       <main className="p-4 sm:p-6 md:p-8">
         {renderPage()}
       </main>
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };

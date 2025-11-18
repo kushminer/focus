@@ -29,39 +29,50 @@ const Dashboard: React.FC<DashboardProps> = (props) => {
   };
 
   const Toggle = () => {
-    const baseButtonClasses = "px-4 py-2 rounded-md flex items-center gap-2 font-semibold transition-all duration-300";
-    const activeButtonClasses = "bg-indigo-600 text-white shadow-lg";
-    const inactiveButtonClasses = "bg-gray-700 text-gray-300 hover:bg-gray-600";
-    
+    const baseButtonClasses = "px-4 py-2.5 rounded-lg flex items-center gap-2 font-medium transition-all duration-200";
+    const activeButtonClasses = "bg-indigo-600 text-white shadow-md scale-[1.02]";
+    const inactiveButtonClasses = "bg-gray-700/50 text-gray-300 hover:bg-gray-600/70 hover:text-white";
+
     return (
-      <div className="flex bg-gray-800 p-1 rounded-lg space-x-1">
-        <button 
+      <div className="flex bg-gray-800/50 p-1.5 rounded-xl space-x-1 shadow-inner" role="group" aria-label="Visualization mode">
+        <button
           onClick={() => onToggleMode(VisualizationMode.Importance)}
           className={`${baseButtonClasses} ${mode === VisualizationMode.Importance ? activeButtonClasses : inactiveButtonClasses}`}
+          aria-pressed={mode === VisualizationMode.Importance}
+          aria-label="View by importance"
         >
           <FireIcon className="w-5 h-5" />
-          By Importance
+          <span className="hidden sm:inline">By Importance</span>
         </button>
-        <button 
+        <button
           onClick={() => onToggleMode(VisualizationMode.TimeInvested)}
           className={`${baseButtonClasses} ${mode === VisualizationMode.TimeInvested ? activeButtonClasses : inactiveButtonClasses}`}
+          aria-pressed={mode === VisualizationMode.TimeInvested}
+          aria-label="View by time invested"
         >
           <ClockIcon className="w-5 h-5" />
-          By Time Invested
+          <span className="hidden sm:inline">By Time</span>
         </button>
       </div>
     );
   };
 
   return (
-    <div className="flex flex-col gap-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div className="flex items-center gap-4">
-          <h2 className="text-2xl font-bold text-gray-200">My Life Focuses</h2>
-          <button onClick={onAddCard} className="flex items-center gap-2 bg-green-600 hover:bg-green-500 text-white font-semibold px-3 py-2 rounded-lg transition-colors duration-200">
-            <PlusIcon className="w-5 h-5" />
-            <span className="hidden sm:inline">Add New Focus</span>
-          </button>
+    <div className="flex flex-col gap-8 max-w-7xl mx-auto">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-3">
+            <h2 className="text-3xl font-bold text-white tracking-tight">My Focus Areas</h2>
+            <button
+              onClick={onAddCard}
+              className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-medium px-4 py-2 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg hover:scale-[1.02]"
+              aria-label="Add new focus area"
+            >
+              <PlusIcon className="w-5 h-5" />
+              <span className="hidden sm:inline">Add Focus</span>
+            </button>
+          </div>
+          <p className="text-sm text-gray-400">Organize and prioritize what matters most</p>
         </div>
         <Toggle />
       </div>
@@ -71,20 +82,41 @@ const Dashboard: React.FC<DashboardProps> = (props) => {
         onTodosExtracted={props.onExtractedTodos}
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {cards.map((card, index) => (
-          <FocusCard
-            key={card.id}
-            cardData={card}
-            displayMetric={mode === VisualizationMode.Importance ? card.importance : card.timeInvested}
-            isExpanded={expandedCardId === card.id}
-            onClick={() => handleCardClick(card.id)}
-            isFirst={index === 0}
-            isLast={index === cards.length - 1}
-            {...props}
-          />
-        ))}
-      </div>
+      {cards.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 px-4 text-center animate-fade-in">
+          <div className="w-24 h-24 bg-gray-800 rounded-full flex items-center justify-center mb-6 shadow-inner">
+            <ViewGridIcon className="w-12 h-12 text-gray-600" />
+          </div>
+          <h3 className="text-2xl font-bold text-white mb-3">No Focus Areas Yet</h3>
+          <p className="text-gray-400 mb-6 max-w-md">
+            Get started by creating your first focus area or use AI to extract tasks from natural language.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button
+              onClick={onAddCard}
+              className="flex items-center gap-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-medium px-6 py-3 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
+            >
+              <PlusIcon className="w-5 h-5" />
+              Create Focus Area
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
+          {cards.map((card, index) => (
+            <FocusCard
+              key={card.id}
+              cardData={card}
+              displayMetric={mode === VisualizationMode.Importance ? card.importance : card.timeInvested}
+              isExpanded={expandedCardId === card.id}
+              onClick={() => handleCardClick(card.id)}
+              isFirst={index === 0}
+              isLast={index === cards.length - 1}
+              {...props}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };
