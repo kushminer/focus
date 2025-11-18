@@ -26,23 +26,25 @@ const SubTaskCard: React.FC<SubTaskCardProps> = ({ task, onReorder, onUpdate, on
   };
 
   return (
-    <div className={`bg-gray-700/50 p-2 rounded-md flex items-center justify-between gap-2 group transition-opacity ${task.completed ? 'opacity-50' : 'opacity-100'}`}>
+    <div className={`bg-gray-700/50 p-3 rounded-md flex items-center justify-between gap-2 group transition-all duration-200 ${task.completed ? 'opacity-50' : 'opacity-100'} hover:bg-gray-700/70`}>
       <div className="flex items-center gap-3 flex-1">
         <input
             type="checkbox"
             checked={task.completed}
             onChange={() => onUpdate('completed', !task.completed)}
             onClick={(e) => e.stopPropagation()}
-            className="w-5 h-5 bg-gray-600 border-gray-500 text-indigo-500 rounded focus:ring-indigo-600 cursor-pointer"
+            className="w-5 h-5 bg-gray-600 border-gray-500 text-indigo-500 rounded focus:ring-indigo-600 focus:ring-offset-2 focus:ring-offset-gray-700 cursor-pointer"
+            aria-label={`Mark "${task.description}" as ${task.completed ? 'incomplete' : 'complete'}`}
         />
         <div className="flex-1">
-            <input 
+            <input
                 type="text"
                 value={task.description}
                 onChange={(e) => onUpdate('description', e.target.value)}
                 onClick={(e) => e.stopPropagation()}
                 className={`bg-transparent w-full text-sm text-gray-200 focus:ring-0 border-none p-0 ${task.completed ? 'line-through' : ''}`}
                 placeholder="Priority description..."
+                aria-label="Task description"
             />
             <div className="text-xs text-gray-400 flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                 <div className="flex items-center gap-1">
@@ -73,14 +75,28 @@ const SubTaskCard: React.FC<SubTaskCardProps> = ({ task, onReorder, onUpdate, on
       </div>
       <div className="flex items-center">
         <div className="flex flex-col opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-            <button onClick={(e) => handleReorderClick(e, 'up')} disabled={isFirst} className={buttonClasses}>
+            <button
+              onClick={(e) => handleReorderClick(e, 'up')}
+              disabled={isFirst}
+              className={buttonClasses}
+              aria-label="Move task up"
+            >
               <ArrowUpIcon className="w-4 h-4" />
             </button>
-            <button onClick={(e) => handleReorderClick(e, 'down')} disabled={isLast} className={buttonClasses}>
+            <button
+              onClick={(e) => handleReorderClick(e, 'down')}
+              disabled={isLast}
+              className={buttonClasses}
+              aria-label="Move task down"
+            >
               <ArrowDownIcon className="w-4 h-4" />
             </button>
         </div>
-         <button onClick={handleDeleteClick} className={`${buttonClasses} opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:text-red-400`}>
+         <button
+           onClick={handleDeleteClick}
+           className={`${buttonClasses} opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:text-red-400`}
+           aria-label={`Delete task: ${task.description}`}
+         >
             <XCircleIcon className="w-5 h-5" />
         </button>
       </div>
