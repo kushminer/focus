@@ -16,7 +16,11 @@ View your app in AI Studio: https://ai.studio/apps/drive/1Y4zfzAAGf5THH1pj6llRm1
    ```bash
    npm install
    ```
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key (optional, for AI features)
+2. (Optional) Set up Gemini API key for AI features:
+   ```bash
+   cp .env.example .env
+   # Edit .env and add your API key from https://aistudio.google.com/app/apikey
+   ```
 3. Run the app:
    ```bash
    npm run dev
@@ -29,7 +33,8 @@ This app is ready for iOS deployment! See **[IOS_DEPLOYMENT.md](IOS_DEPLOYMENT.m
 **Quick start:**
 1. Transfer this project to your Mac
 2. Install dependencies: `npm install`
-3. Deploy to iPhone: `npm run ios:deploy`
+3. (Optional) Set up Gemini API key: `cp .env.example .env` and edit
+4. Deploy to iPhone: `npm run ios:deploy`
 
 **Requirements:**
 - Mac with Xcode installed

@@ -18,6 +18,34 @@ This guide will help you deploy the Focus Dashboard app to your iPhone.
    npm install
    ```
 
+## Configure Gemini API Key (Optional)
+
+The app includes AI-powered features that use Google's Gemini API. This is **optional** - the app works perfectly fine without it, but you'll miss out on:
+- Natural language todo extraction
+- AI-generated strategic summaries
+
+To enable AI features:
+
+1. **Get a Gemini API key:**
+   - Visit https://aistudio.google.com/app/apikey
+   - Sign in with your Google account
+   - Click "Create API Key"
+   - Copy your API key
+
+2. **Create a .env file:**
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Add your API key to .env:**
+   ```
+   GEMINI_API_KEY=your_actual_api_key_here
+   ```
+
+4. **Important:** You must set this API key **before building** the app, as it's embedded during the build process.
+
+**Note:** If you skip this step, the AI features won't work, but all other functionality (task management, priorities, etc.) will work normally.
+
 ## Building and Deploying to iPhone
 
 ### Option 1: Quick Deploy (Recommended)
