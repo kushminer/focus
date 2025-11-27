@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Capacitor
+ios/App/Pods
+ios/App/App/public
+ios/App/build
+*.xcuserdata
+*.xcuserdatad
+DerivedData
